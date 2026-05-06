@@ -7,7 +7,7 @@
 Transparent AI answers. Measurable source influence. Trust you can audit.
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
-[![Streamlit](https://img.shields.io/badge/Streamlit-Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](app.py)
+[![Streamlit](https://img.shields.io/badge/Streamlit-Local%20Dashboard-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](#run-the-dashboard-locally)
 [![HotpotQA](https://img.shields.io/badge/HotpotQA-Multi--Hop-00A6D6?style=for-the-badge)](data/README.md)
 [![MCP](https://img.shields.io/badge/MCP-Traceable%20Tools-7C3AED?style=for-the-badge)](docs/MCP_FOUNDATION.md)
 [![Tests](https://img.shields.io/badge/Pytest-Tested-22C55E?style=for-the-badge)](tests)
@@ -18,7 +18,7 @@ Transparent AI answers. Measurable source influence. Trust you can audit.
 
 **[Open the final poster PDF](deliverables/poster/final%20poster.pdf)** ·
 **[Read the final report](docs/PROVENAI_FINAL_SUBMISSION.md)** ·
-**[Launch the dashboard](app.py)** ·
+**[Run the dashboard locally](#run-the-dashboard-locally)** ·
 **[Review the MCP foundation](docs/MCP_FOUNDATION.md)**
 
 </div>
@@ -72,7 +72,9 @@ Run the test suite:
 PYTHONPATH=src pytest -q
 ```
 
-Launch the dashboard:
+## Run The Dashboard Locally
+
+GitHub shows `app.py` as source code. To use the interactive dashboard, run Streamlit locally and open the URL it prints.
 
 ```bash
 PYTHONPATH=src python3 scripts/launch_dashboard.py
@@ -83,6 +85,17 @@ You can also launch Streamlit directly:
 ```bash
 PYTHONPATH=src python3 -m streamlit run app.py
 ```
+
+Inside the dashboard you can:
+
+- choose a HotpotQA example or ask an open question
+- use the default lightweight demo mode, or select a model backend for local generation
+- run retrieval and cited answer generation
+- run citation auditing
+- run resource influence analysis from the `INFLUENCE` tab
+- export combined JSON, phase reports, and a portable HTML run report from the `EXPORT` tab
+
+To create a PDF from an exported run report, open the downloaded HTML file in a browser and use **Print** or **Save as PDF**.
 
 ## Research Pipeline
 

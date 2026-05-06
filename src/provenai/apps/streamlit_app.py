@@ -75,7 +75,7 @@ def main() -> None:
         help="Featured shows a curated set of more recognizable HotpotQA questions; All shows the full source split.",
     )
     available_embedding_backends = _discover_embedding_backends(index_dir, variant)
-    current_embedding_backend = settings["retrieval"]["embedding_backend"]
+    current_embedding_backend = "hashing" if "hashing" in available_embedding_backends else settings["retrieval"]["embedding_backend"]
     if current_embedding_backend not in available_embedding_backends:
         available_embedding_backends.append(current_embedding_backend)
     selected_embedding_backend = st.sidebar.selectbox(
@@ -107,6 +107,19 @@ def main() -> None:
         value=int(settings["retrieval"]["top_k"]),
         help="How many retrieved documents to pass into answer generation.",
     )
+    available_answer_backends = ["extractive_baseline", "oracle_cited", "mlx", "transformers"]
+    current_answer_backend = "extractive_baseline"
+    if current_answer_backend not in available_answer_backends:
+        available_answer_backends.append(current_answer_backend)
+    selected_answer_backend = st.sidebar.selectbox(
+        "Answer Backend",
+        options=available_answer_backends,
+        index=available_answer_backends.index(current_answer_backend),
+        help=(
+            "`extractive_baseline` is fastest for demos. `mlx` and `transformers` use local model inference "
+            "when the required model dependencies are installed."
+        ),
+    )
     kl_threshold_override = st.sidebar.slider(
         "KL Threshold",
         min_value=0.0,
@@ -115,7 +128,7 @@ def main() -> None:
         step=0.01,
         help="Runtime override for the ablation influence threshold floor.",
     )
-    model_setting_key = _resolve_model_setting_key(settings)
+    model_setting_key = _resolve_model_setting_key(selected_answer_backend)
     model_id_override = st.sidebar.text_input(
         "Model ID",
         value=str(settings["inference"].get(model_setting_key, "")) if model_setting_key else "",
@@ -168,9 +181,12 @@ def main() -> None:
         "ablation": {
             "kl_floor": float(kl_threshold_override),
         },
+        "inference": {
+            "backend": selected_answer_backend,
+        },
     }
     if model_setting_key and model_id_override.strip():
-        runtime_overrides["inference"] = {model_setting_key: model_id_override.strip()}
+        runtime_overrides["inference"][model_setting_key] = model_id_override.strip()
 
     index_runtime_overrides = {
         "retrieval": {
@@ -536,6 +552,13 @@ def main() -> None:
             width="stretch",
         )
         st.download_button(
+            "Download Run Report HTML",
+            data=_build_run_report_html(export_bundle),
+            file_name=f"{phase3['example_id']}_provenai_report.html",
+            mime="text/html",
+            width="stretch",
+        )
+        st.download_button(
             "Download Phase 3 Report",
             data=json.dumps(phase3, indent=2, ensure_ascii=True),
             file_name=f"{phase3['example_id']}_phase3.json",
@@ -563,6 +586,382 @@ def main() -> None:
         if phase3.get("raw_model_output"):
             st.subheader("Raw Model Output")
             st.code(str(phase3["raw_model_output"]), language="text")
+
+
+def _build_run_report_html(export_bundle: dict[str, object]) -> str:
+    """Build a portable HTML report for the current dashboard run."""
+    phase3 = export_bundle["phase3"]
+    phase4 = export_bundle.get("phase4")
+    phase5 = export_bundle.get("phase5")
+    run_settings = export_bundle.get("run_settings", {})
+
+    assert isinstance(phase3, dict)
+    assert phase4 is None or isinstance(phase4, dict)
+    assert phase5 is None or isinstance(phase5, dict)
+    assert isinstance(run_settings, dict)
+
+    title = f"ProvenAI Report - {phase3.get('example_id', 'run')}"
+    retrieved_docs = phase3.get("retrieved_docs", [])
+    citations = phase3.get("citations", [])
+    reasoning_chain = phase3.get("reasoning_chain", [])
+    escaped_question = html.escape(str(phase3.get("question", "")))
+    escaped_answer = _render_citations_for_report(str(phase3.get("final_answer", "")))
+    escaped_summary = html.escape(str(phase3.get("evidence_summary", "")))
+
+    metrics_rows = [
+        ("Backend", str(phase3.get("backend", ""))),
+        ("Model", str(phase3.get("model_name", "N/A"))),
+        ("Retrieval Mode", str(phase3.get("retrieval_mode", phase3.get("query_mode", "")))),
+        ("Context Transport", str(phase3.get("context_transport", "local"))),
+        ("Citations", ", ".join(str(tag) for tag in citations) if citations else "None"),
+    ]
+    retrieval_settings = run_settings.get("retrieval", {}) if isinstance(run_settings, dict) else {}
+    if isinstance(retrieval_settings, dict):
+        metrics_rows.extend(
+            [
+                ("Top-K Docs", str(retrieval_settings.get("top_k", "N/A"))),
+                ("Embedder", str(retrieval_settings.get("embedding_backend", "N/A"))),
+            ]
+        )
+    if phase4:
+        metrics_rows.extend(
+            [
+                ("Fidelity Score", f"{float(phase4['fidelity_score_percent']):.2f}%"),
+                ("Audit Verdict", str(phase4["verdict"])),
+                ("Semantic F1", f"{float(phase4['metrics']['semantic_f1']):.4f}"),
+            ]
+        )
+    if phase5:
+        metrics_rows.extend(
+            [
+                ("Influence Threshold", f"{float(phase5['threshold_score']):.4f}"),
+                ("Ablation Docs", str(phase5["summary"]["documents_tested"])),
+                (
+                    "Mean Influence Proxy",
+                    f"{float(phase5['summary']['mean_influence_proxy_score']):.4f}",
+                ),
+            ]
+        )
+
+    metrics_html = "\n".join(
+        "<tr>"
+        f"<th>{html.escape(label)}</th>"
+        f"<td>{html.escape(value)}</td>"
+        "</tr>"
+        for label, value in metrics_rows
+    )
+    reasoning_html = (
+        "\n".join(
+            f"<li>{html.escape(str(step))}</li>"
+            for step in reasoning_chain
+        )
+        if reasoning_chain
+        else "<li>No structured reasoning chain was returned.</li>"
+    )
+    docs_html = _build_retrieved_docs_report_html(
+        retrieved_docs if isinstance(retrieved_docs, list) else [],
+        set(str(tag) for tag in citations),
+    )
+    audit_html = _build_audit_report_html(phase4)
+    influence_html = _build_influence_report_html(phase5)
+
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{html.escape(title)}</title>
+  <style>
+    :root {{
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647086;
+      --blue: #0b58d0;
+      --teal: #008c95;
+      --red: #b91c1c;
+      --gold: #b7791f;
+      --paper: #ffffff;
+      --line: #d8dfeb;
+      --wash: #f5f8fc;
+    }}
+    * {{ box-sizing: border-box; }}
+    body {{
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }}
+    main {{
+      width: min(1120px, calc(100% - 32px));
+      margin: 32px auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 60px rgba(23, 32, 51, 0.08);
+    }}
+    header {{
+      padding: 34px 38px;
+      color: white;
+      background: linear-gradient(135deg, #072b72 0%, #0b58d0 42%, #0097a7 100%);
+    }}
+    h1, h2, h3 {{ margin: 0; line-height: 1.15; }}
+    h1 {{ font-size: 34px; letter-spacing: 0; }}
+    h2 {{
+      margin-top: 32px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--line);
+      font-size: 22px;
+    }}
+    h3 {{ margin-top: 18px; font-size: 17px; }}
+    .subtitle {{ margin: 10px 0 0; color: rgba(255,255,255,0.86); }}
+    .content {{ padding: 32px 38px 42px; }}
+    .question {{
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--blue);
+      background: #eef5ff;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }}
+    .answer {{
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      font-size: 18px;
+    }}
+    .citation {{
+      display: inline-block;
+      margin: 0 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #dff7fb;
+      color: #006977;
+      font-weight: 800;
+    }}
+    table {{
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }}
+    th, td {{
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }}
+    th {{
+      width: 230px;
+      color: var(--muted);
+      font-weight: 700;
+    }}
+    .doc, .influence {{
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }}
+    .doc.cited {{ border-color: #54c2d0; background: #f0fcfe; }}
+    .tag {{
+      display: inline-block;
+      margin-right: 8px;
+      color: white;
+      background: var(--blue);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }}
+    .muted {{ color: var(--muted); }}
+    .verdict {{
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 800;
+    }}
+    .bar {{
+      height: 10px;
+      margin: 10px 0 4px;
+      border-radius: 999px;
+      background: #e8edf5;
+      overflow: hidden;
+    }}
+    .fill {{
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0b58d0, #00a6a6);
+    }}
+    footer {{
+      padding: 20px 38px;
+      background: #f7f9fc;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }}
+    @media print {{
+      body {{ background: white; }}
+      main {{
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }}
+      .doc, .influence, table {{ break-inside: avoid; }}
+    }}
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ProvenAI Run Report</h1>
+      <p class="subtitle">Evidence retrieval, citation audit, and resource influence summary</p>
+    </header>
+    <section class="content">
+      <h2>Question</h2>
+      <div class="question">{escaped_question}</div>
+
+      <h2>Final Answer</h2>
+      <div class="answer">{escaped_answer}</div>
+
+      <h2>Evidence Summary</h2>
+      <p>{escaped_summary}</p>
+
+      <h2>Run Metrics</h2>
+      <table>{metrics_html}</table>
+
+      <h2>Reasoning Chain</h2>
+      <ol>{reasoning_html}</ol>
+
+      {audit_html}
+      {influence_html}
+
+      <h2>Retrieved Documents</h2>
+      {docs_html}
+    </section>
+    <footer>
+      Generated by the ProvenAI dashboard. Open this file in a browser and use Print or Save as PDF for a PDF copy.
+    </footer>
+  </main>
+</body>
+</html>
+"""
+
+
+def _render_citations_for_report(text: str) -> str:
+    """Escape answer text and style inline citation tags."""
+    parts: list[str] = []
+    cursor = 0
+    for match in re.finditer(r"\[R\d+\]", text):
+        parts.append(html.escape(text[cursor : match.start()]))
+        tag = html.escape(match.group(0))
+        parts.append(f"<span class='citation'>{tag}</span>")
+        cursor = match.end()
+    parts.append(html.escape(text[cursor:]))
+    return "".join(parts)
+
+
+def _build_retrieved_docs_report_html(docs: list[object], cited_tags: set[str]) -> str:
+    """Render retrieved document previews for the portable report."""
+    if not docs:
+        return "<p class='muted'>No retrieved documents were available for this run.</p>"
+    cards = []
+    for raw_doc in docs:
+        if not isinstance(raw_doc, dict):
+            continue
+        tag = str(raw_doc.get("tag", ""))
+        cited_class = " cited" if tag in cited_tags else ""
+        title = html.escape(str(raw_doc.get("title", "Untitled source")))
+        text = html.escape(_truncate_text(str(raw_doc.get("text", "")), 700))
+        score = raw_doc.get("score", "N/A")
+        cards.append(
+            f"<article class='doc{cited_class}'>"
+            f"<h3><span class='tag'>{html.escape(tag)}</span>{title}</h3>"
+            f"<p class='muted'>Score: {html.escape(str(score))}</p>"
+            f"<p>{text}</p>"
+            "</article>"
+        )
+    return "\n".join(cards) if cards else "<p class='muted'>No document previews were available.</p>"
+
+
+def _build_audit_report_html(phase4: dict[str, object] | None) -> str:
+    """Render citation audit metrics for the portable report."""
+    if not phase4:
+        return "<h2>Citation Audit</h2><p class='muted'>Citation audit is only available for labeled dataset examples.</p>"
+    metrics = phase4.get("metrics", {})
+    metrics = metrics if isinstance(metrics, dict) else {}
+    rows = [
+        ("Verdict", str(phase4.get("verdict", "N/A"))),
+        ("Fidelity Score", f"{float(phase4.get('fidelity_score_percent', 0.0)):.2f}%"),
+        ("Exact Precision", f"{float(metrics.get('exact_precision', 0.0)):.4f}"),
+        ("Exact Recall", f"{float(metrics.get('exact_recall', 0.0)):.4f}"),
+        ("Exact F1", f"{float(metrics.get('exact_f1', 0.0)):.4f}"),
+        ("Semantic F1", f"{float(metrics.get('semantic_f1', 0.0)):.4f}"),
+        (
+            "Unsupported Citations",
+            ", ".join(str(tag) for tag in phase4.get("unsupported_citation_tags", [])) or "None",
+        ),
+        (
+            "Missed Supporting Titles",
+            ", ".join(str(title) for title in phase4.get("missed_supporting_titles", [])) or "None",
+        ),
+    ]
+    table = "\n".join(
+        f"<tr><th>{html.escape(label)}</th><td>{html.escape(value)}</td></tr>"
+        for label, value in rows
+    )
+    return f"<h2>Citation Audit</h2><table>{table}</table>"
+
+
+def _build_influence_report_html(phase5: dict[str, object] | None) -> str:
+    """Render influence analysis rows for the portable report."""
+    if not phase5:
+        return (
+            "<h2>Influence Analysis</h2>"
+            "<p class='muted'>Influence analysis was not run for this dashboard result.</p>"
+        )
+    summary = phase5.get("summary", {})
+    summary = summary if isinstance(summary, dict) else {}
+    verdict_counts = summary.get("verdict_counts", {})
+    verdict_counts = verdict_counts if isinstance(verdict_counts, dict) else {}
+    threshold = float(phase5.get("threshold_score", 0.0))
+    rows = phase5.get("ablation_rows", [])
+    rows = rows if isinstance(rows, list) else []
+    counts = ", ".join(
+        f"{label}: {count}"
+        for label, count in verdict_counts.items()
+    ) or "No verdict counts available"
+    row_html = []
+    for raw_row in rows:
+        if not isinstance(raw_row, dict):
+            continue
+        score = float(raw_row.get("influence_proxy_score", 0.0))
+        width = min(max(score, 0.0), 1.0) * 100
+        row_html.append(
+            "<article class='influence'>"
+            f"<h3><span class='tag'>{html.escape(str(raw_row.get('tag', '')))}</span>"
+            f"{html.escape(str(raw_row.get('title', 'Untitled source')))}"
+            f"<span class='verdict'>{html.escape(str(raw_row.get('verdict', 'N/A')))}</span></h3>"
+            f"<div class='bar'><div class='fill' style='width:{width:.1f}%'></div></div>"
+            f"<p class='muted'>Influence proxy: {score:.4f} | threshold: {threshold:.4f} | "
+            f"answer shift: {float(raw_row.get('answer_shift', 0.0)):.4f} | "
+            f"citation shift: {float(raw_row.get('citation_shift', 0.0)):.4f}</p>"
+            "</article>"
+        )
+    return (
+        "<h2>Influence Analysis</h2>"
+        f"<p>{html.escape(counts)}</p>"
+        f"<p class='muted'>{html.escape(str(phase5.get('scoring_note', '')))}</p>"
+        + ("\n".join(row_html) if row_html else "<p class='muted'>No influence rows were available.</p>")
+    )
 
 
 def _truncate_text(text: str, limit: int) -> str:
@@ -1461,9 +1860,8 @@ def _build_example_option_label(example: dict[str, object], index: int, featured
     return f"{index}: {prefix}{str(example['question'])[:90]}"
 
 
-def _resolve_model_setting_key(settings: dict[str, object]) -> str | None:
+def _resolve_model_setting_key(backend: str) -> str | None:
     """Choose which config key should receive the Model ID runtime override."""
-    backend = str(settings["inference"]["backend"])
     if backend == "mlx":
         return "mlx_model_name"
     if backend == "transformers":
