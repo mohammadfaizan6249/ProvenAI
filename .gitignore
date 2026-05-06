@@ -1,0 +1,25 @@
+.DS_Store
+.env
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.pyc
+*.pyo
+*.pyd
+artifacts/
+reports/
+deliverables/report-draft/
+Master Project Document*.docx
+improvements.md
+data/raw/
+data/processed/*
+data/index/*
+!data/processed/.gitkeep
+!data/index/.gitkeep
+*.qlpreview/
+~$*
+*.log

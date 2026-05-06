@@ -1,0 +1,78 @@
+project:
+  name: ProvenAI
+  task: explainable_multi_hop_qa
+  dataset_variant: distractor
+
+mcp:
+  server_name: ProvenAI MCP
+  transport: stdio
+  use_for_phase3_context: true
+  trace_enabled: true
+  trace_dir: reports/mcp_traces
+  trace_payload_char_limit: 4000
+
+data:
+  source_preference: nested
+  dev_subset_size: 250
+  random_seed: 42
+  include_train_split: true
+  include_validation_split: true
+
+paths:
+  raw_data_dir: data/raw/fullwiki-2
+  processed_data_dir: data/processed
+  index_dir: data/index
+  reports_dir: reports
+  prompts_dir: prompts
+
+models:
+  llm_name: Qwen/Qwen2.5-1.5B-Instruct
+  embedding_model_name: sentence-transformers/all-MiniLM-L6-v2
+
+retrieval:
+  top_k: 10
+  chunk_by_sentence: true
+  index_splits:
+    - train
+    - validation
+  max_corpus_rows: 0
+  evaluation_split: validation
+  embedding_backend: sentence_transformers
+  hashing_features: 1024
+  batch_size: 32
+  faiss_metric: inner_product
+
+inference:
+  backend: mlx
+  prompt_template: prompts/qa_citation_prompt.txt
+  report_split: validation
+  demo_example_index: 0
+  retrieval_mode: index_search
+  max_citations: 2
+  save_reports: true
+  include_prompt_in_report: true
+  transformers_max_new_tokens: 256
+  transformers_temperature: 0.0
+  transformers_do_sample: false
+  transformers_model_name: Qwen/Qwen2.5-1.5B-Instruct
+  prompt_doc_char_limit: 900
+  device_preference: cpu
+  low_cpu_mem_usage: true
+  mlx_model_name: Qwen/Qwen2.5-3B-Instruct
+
+ablation:
+  adaptive_threshold: median
+  kl_floor: 0.05
+  max_docs_per_query: 10
+  evaluation_max_docs_per_query: 4
+  batch_size: 2
+  parallel_workers: 2
+
+evaluation:
+  answer_change_threshold: 0.82
+  use_semantic_attribution: true
+  semantic_similarity_threshold: 0.34
+  experiment_split: validation
+  experiment_source: split
+  experiment_limit: 0
+  include_ablation_in_evaluation: false
