@@ -108,13 +108,14 @@ def main() -> None:
         help="How many retrieved documents to pass into answer generation.",
     )
     available_answer_backends = ["extractive_baseline", "oracle_cited", "mlx", "transformers"]
-    current_answer_backend = "extractive_baseline"
+    current_answer_backend = "mlx"
     if current_answer_backend not in available_answer_backends:
         available_answer_backends.append(current_answer_backend)
     selected_answer_backend = st.sidebar.selectbox(
         "Answer Backend",
         options=available_answer_backends,
         index=available_answer_backends.index(current_answer_backend),
+        key="answer_backend_choice_v2",
         help=(
             "`extractive_baseline` is fastest for demos. `mlx` and `transformers` use local model inference "
             "when the required model dependencies are installed."

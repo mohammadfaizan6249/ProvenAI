@@ -18,7 +18,8 @@ Transparent AI answers. Measurable source influence. Trust you can audit.
 
 **[Open the final poster PDF](deliverables/poster/final%20poster.pdf)** ·
 **[Read the final report](docs/PROVENAI_FINAL_SUBMISSION.md)** ·
-**[Run the dashboard locally](#run-the-dashboard-locally)** ·
+**[View demo HTML](deliverables/provenai_report.html)** ·
+**[View demo PDF](deliverables/ProvenAI%20App.pdf)** ·
 **[Review the MCP foundation](docs/MCP_FOUNDATION.md)**
 
 </div>
@@ -89,7 +90,7 @@ PYTHONPATH=src python3 -m streamlit run app.py
 Inside the dashboard you can:
 
 - choose a HotpotQA example or ask an open question
-- use the default lightweight demo mode, or select a model backend for local generation
+- use the default `mlx` backend for local generation, or switch to `extractive_baseline` for a faster demo run
 - run retrieval and cited answer generation
 - run citation auditing
 - run resource influence analysis from the `INFLUENCE` tab

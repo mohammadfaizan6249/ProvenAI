@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ProvenAI Report - 5a7a455c5542994f819ef1a7</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #647086;
+      --blue: #0b58d0;
+      --teal: #008c95;
+      --red: #b91c1c;
+      --gold: #b7791f;
+      --paper: #ffffff;
+      --line: #d8dfeb;
+      --wash: #f5f8fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--wash);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.55;
+    }
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 32px auto;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 18px 60px rgba(23, 32, 51, 0.08);
+    }
+    header {
+      padding: 34px 38px;
+      color: white;
+      background: linear-gradient(135deg, #072b72 0%, #0b58d0 42%, #0097a7 100%);
+    }
+    h1, h2, h3 { margin: 0; line-height: 1.15; }
+    h1 { font-size: 34px; letter-spacing: 0; }
+    h2 {
+      margin-top: 32px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--line);
+      font-size: 22px;
+    }
+    h3 { margin-top: 18px; font-size: 17px; }
+    .subtitle { margin: 10px 0 0; color: rgba(255,255,255,0.86); }
+    .content { padding: 32px 38px 42px; }
+    .question {
+      margin-top: 18px;
+      padding: 18px 20px;
+      border-left: 5px solid var(--blue);
+      background: #eef5ff;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .answer {
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      font-size: 18px;
+    }
+    .citation {
+      display: inline-block;
+      margin: 0 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #dff7fb;
+      color: #006977;
+      font-weight: 800;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      width: 230px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .doc, .influence {
+      margin-top: 14px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .doc.cited { border-color: #54c2d0; background: #f0fcfe; }
+    .tag {
+      display: inline-block;
+      margin-right: 8px;
+      color: white;
+      background: var(--blue);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .muted { color: var(--muted); }
+    .verdict {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #3730a3;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .bar {
+      height: 10px;
+      margin: 10px 0 4px;
+      border-radius: 999px;
+      background: #e8edf5;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0b58d0, #00a6a6);
+    }
+    footer {
+      padding: 20px 38px;
+      background: #f7f9fc;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+    @media print {
+      body { background: white; }
+      main {
+        width: 100%;
+        margin: 0;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      .doc, .influence, table { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>ProvenAI Run Report</h1>
+      <p class="subtitle">Evidence retrieval, citation audit, and resource influence summary</p>
+    </header>
+    <section class="content">
+      <h2>Question</h2>
+      <div class="question">Who died first, George Archainbaud or Ralph Murphy?</div>
+
+      <h2>Final Answer</h2>
+      <div class="answer">Ralph Murphy died first <span class='citation'>[R0]</span> <span class='citation'>[R1]</span></div>
+
+      <h2>Evidence Summary</h2>
+      <p>Both George Archainbaud and Ralph Murphy are mentioned in the retrieved resources, but their death dates are provided: George Archainbaud died on February 20, 1959, and Ralph Murphy died on February 10, 1967. Comparing these dates, it is clear that Ralph Murphy died first.</p>
+
+      <h2>Run Metrics</h2>
+      <table><tr><th>Backend</th><td>mlx</td></tr>
+<tr><th>Model</th><td>Qwen/Qwen2.5-3B-Instruct</td></tr>
+<tr><th>Retrieval Mode</th><td>dataset_example</td></tr>
+<tr><th>Context Transport</th><td>mcp</td></tr>
+<tr><th>Citations</th><td>R0, R1</td></tr>
+<tr><th>Top-K Docs</th><td>10</td></tr>
+<tr><th>Embedder</th><td>hashing</td></tr>
+<tr><th>Fidelity Score</th><td>100.00%</td></tr>
+<tr><th>Audit Verdict</th><td>faithful</td></tr>
+<tr><th>Semantic F1</th><td>1.0000</td></tr>
+<tr><th>Influence Threshold</th><td>0.0500</td></tr>
+<tr><th>Ablation Docs</th><td>10</td></tr>
+<tr><th>Mean Influence Proxy</th><td>0.2240</td></tr></table>
+
+      <h2>Reasoning Chain</h2>
+      <ol><li>George Archainbaud&#x27;s death date is given as February 20, 1959.</li>
+<li>Ralph Murphy&#x27;s death date is given as February 10, 1967.</li>
+<li>Comparing the two dates, February 10, 1967, comes before February 20, 1959.</li>
+<li>Therefore, Ralph Murphy died first. [R0], [R1]</li></ol>
+
+      <h2>Citation Audit</h2><table><tr><th>Verdict</th><td>faithful</td></tr>
+<tr><th>Fidelity Score</th><td>100.00%</td></tr>
+<tr><th>Exact Precision</th><td>1.0000</td></tr>
+<tr><th>Exact Recall</th><td>1.0000</td></tr>
+<tr><th>Exact F1</th><td>1.0000</td></tr>
+<tr><th>Semantic F1</th><td>1.0000</td></tr>
+<tr><th>Unsupported Citations</th><td>None</td></tr>
+<tr><th>Missed Supporting Titles</th><td>None</td></tr></table>
+      <h2>Influence Analysis</h2><p>Used: 2, Hallucinated: 0, Uncited-Influential: 2, Low-Influence: 6</p><p class='muted'>This local Phase 5 run uses an answer/citation-change influence proxy in place of true token-level KL divergence because MLX generation does not expose token probabilities in this pipeline.</p><article class='influence'><h3><span class='tag'>R0</span>George Archainbaud<span class='verdict'>Used</span></h3><div class='bar'><div class='fill' style='width:77.3%'></div></div><p class='muted'>Influence proxy: 0.7733 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R1</span>Ralph Murphy<span class='verdict'>Used</span></h3><div class='bar'><div class='fill' style='width:66.7%'></div></div><p class='muted'>Influence proxy: 0.6667 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R2</span>Ralph Murphy (musician)<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R3</span>George Sidney<span class='verdict'>Uncited-Influential</span></h3><div class='bar'><div class='fill' style='width:40.0%'></div></div><p class='muted'>Influence proxy: 0.4000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R4</span>Gamelan Surakarta<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R5</span>1995 Chinese Football Super Cup<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R6</span>Campus Confessions<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R7</span>Michael Murphy<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R8</span>First Wall Street Capital<span class='verdict'>Uncited-Influential</span></h3><div class='bar'><div class='fill' style='width:40.0%'></div></div><p class='muted'>Influence proxy: 0.4000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+<article class='influence'><h3><span class='tag'>R9</span>Menace (1934 American film)<span class='verdict'>Low-Influence</span></h3><div class='bar'><div class='fill' style='width:0.0%'></div></div><p class='muted'>Influence proxy: 0.0000 | threshold: 0.0500 | answer shift: 0.0000 | citation shift: 0.0000</p></article>
+
+      <h2>Retrieved Documents</h2>
+      <article class='doc cited'><h3><span class='tag'>R0</span>George Archainbaud</h3><p class='muted'>Score: 2.4454713428020476</p><p>George Archainbaud (May 7, 1890 – February 20, 1959) was a French-born American film and television director.</p></article>
+<article class='doc cited'><h3><span class='tag'>R1</span>Ralph Murphy</h3><p class='muted'>Score: 2.1066666666666665</p><p>Ralph Murphy (May 1, 1895 – February 10, 1967) was an American film director. Born in Rockville, Connecticut, Murphy was active in films from 1931 through 1962, with some work in television. From 1941–44 he was married to Gloria Dickson, whom he directed in &quot;I Want a Divorce&quot;.</p></article>
+<article class='doc'><h3><span class='tag'>R2</span>Ralph Murphy (musician)</h3><p class='muted'>Score: 1.0917829950650533</p><p>Ralph Murphy (born 1944) is a British-born Canadian musician, record producer, and songwriter. Murphy was inducted into the Canadian Country Music Hall of Fame in 2012.</p></article>
+<article class='doc'><h3><span class='tag'>R3</span>George Sidney</h3><p class='muted'>Score: 0.6301783680915833</p><p>George Sidney (October 4, 1916May 5, 2002) was an American film director and film producer who worked primarily at Metro-Goldwyn-Mayer.</p></article>
+<article class='doc'><h3><span class='tag'>R4</span>Gamelan Surakarta</h3><p class='muted'>Score: 0.6154192733764648</p><p>A typical large, double gamelan in contemporary Solo (Surakarta) will include, in the sléndro set, one saron panerus (or saron peking), two saron barung, one or two saron demung, one gendér panerus, one gender barung, one slenthem (or &quot;gender panembung&quot;), one bonang panerus and one bonang barung (each with twelve gongs), one gambang kayu, one siter or celempung, one rebab, one suling, one pair of kethuk and kempyang, one set of three to five kenong, one set of three to five kempul, one to three gong suwukan, and one gong ageng.</p></article>
+<article class='doc'><h3><span class='tag'>R5</span>1995 Chinese Football Super Cup</h3><p class='muted'>Score: 0.6004193758964538</p><p>The 1995 Chinese Football Super Cup (Chinese: 1995年中国足球超霸杯赛) was the first edition of the Chinese Football Super Cup, contested by Chinese Jia-A League 1995 winners Shanghai Shenhua and 1995 Chinese FA Cup winners Jinan Taishan. Fan Zhiyi scored the first goal of the Chinese Football Super Cup, which ensured Shanghai Shenhua win their first Chinese Football Super Cup title.</p></article>
+<article class='doc'><h3><span class='tag'>R6</span>Campus Confessions</h3><p class='muted'>Score: 0.5850000000000001</p><p>Campus Confessions is a 1938 American film directed by George Archainbaud, featuring Betty Grable in her first starring role, and American basketball player Hank Luisetti in his only film appearance.</p></article>
+<article class='doc'><h3><span class='tag'>R7</span>Michael Murphy</h3><p class='muted'>Score: 0.578087522983551</p><p>Michael Murphy, Mick Murphy or Mike Murphy may refer to:</p></article>
+<article class='doc'><h3><span class='tag'>R8</span>First Wall Street Capital</h3><p class='muted'>Score: 0.564109469652176</p><p>First Wall Street Capital is an independent global investment firm located in New York City. Founded by Glenn Myles over 30 years ago, First Wall Street Capital combines principal investment, syndication, Invnd Merchant Banking under one roof.</p></article>
+<article class='doc'><h3><span class='tag'>R9</span>Menace (1934 American film)</h3><p class='muted'>Score: 0.5633333333333334</p><p>Menace is a 1934 American mystery film directed by Ralph Murphy.</p></article>
+    </section>
+    <footer>
+      Generated by the ProvenAI dashboard. Open this file in a browser and use Print or Save as PDF for a PDF copy.
+    </footer>
+  </main>
+</body>
+</html>
